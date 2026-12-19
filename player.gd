@@ -109,4 +109,4 @@ func _finish(message: String):
 func _update_hud():
     if not hud or ended:
         return
-    hud.text = "STORM ZERO\nHP %d/100   AMMO %d/12  запас %d\nWASD 移动  鼠标瞄准  左键射击  R 换弹" % [health, ammo, reserve_ammo]
+    hud.text = "STORM ZERO\nHP %d/100   AMMO %d/12  RESERVE %d\nWASD 移动  鼠标瞄准  左键射击  R 换弹" % [health, ammo, reserve_ammo]
