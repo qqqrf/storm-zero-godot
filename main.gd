@@ -2,6 +2,8 @@ extends Node3D
 const PlayerScript = preload("res://player.gd")
 const EnemyScript = preload("res://enemy.gd")
 const AmmoScript = preload("res://ammo.gd")
+var spawn_points = [Vector3(-10,1,-12), Vector3(10,1,-26), Vector3(-9,1,-44)]
+var spawn_timer := 20.0
 
 func _ready():
     var menu := CanvasLayer.new()
@@ -81,3 +83,13 @@ func _box(pos: Vector3, size: Vector3, color: Color):
     mesh.mesh = box
     body.add_child(mesh)
     add_child(body)
+
+func _spawn_reinforcement():
+    var player = get_node_or_null("Player")
+    if not player: return
+    var enemy = CharacterBody3D.new()
+    enemy.set_script(EnemyScript)
+    enemy.enemy_type = "RUSHER"
+    enemy.position = spawn_points[randi() % spawn_points.size()]
+    enemy.target = player
+    add_child(enemy)
