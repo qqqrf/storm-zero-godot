@@ -1,6 +1,7 @@
 extends Node3D
 const PlayerScript = preload("res://player.gd")
 const EnemyScript = preload("res://enemy.gd")
+const AmmoScript = preload("res://ammo.gd")
 
 func _ready():
     var menu := CanvasLayer.new()
@@ -41,6 +42,11 @@ func _ready():
         enemy.position = pos
         enemy.target = player
         add_child(enemy)
+    for pos in [Vector3(7, 0.5, 2), Vector3(-7, 0.5, -24), Vector3(6, 0.5, -38)]:
+        var pickup := Area3D.new()
+        pickup.set_script(AmmoScript)
+        pickup.position = pos
+        add_child(pickup)
     var rain := GPUParticles3D.new()
     rain.amount = 900
     rain.lifetime = 1.6
