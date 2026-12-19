@@ -15,6 +15,7 @@ var reloading := false
 var camera: Camera3D
 var hud: Label
 var ended := false
+var objective := "OBJECTIVE: ELIMINATE ALL HOSTILES"
 var shot_sound: AudioStreamPlayer
 var reload_sound: AudioStreamPlayer
 var footstep_timer := 0.0
@@ -162,5 +163,8 @@ func _finish(message: String):
 func _update_hud():
     if not hud or ended:
         return
-    var extra = "" if pickup_message_time <= 0.0 else "\n" + pickup_message
+    var remaining = get_tree().get_nodes_in_group("enemies").size()
+    var objective_text = "OBJECTIVE COMPLETE" if remaining == 0 else objective + " (%d LEFT)" % remaining
+    var extra = "\n" + objective_text
+    if pickup_message_time > 0.0: extra += "\n" + pickup_message
     hud.text = "STORM ZERO\nHP %d/100   AMMO %d/12  RESERVE %d%s\nWASD 移动  鼠标瞄准  左键射击  R 换弹" % [health, ammo, reserve_ammo, extra]
