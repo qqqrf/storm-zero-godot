@@ -1,6 +1,8 @@
 name: Build Windows Godot Game
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
 jobs:
   export-windows:
     runs-on: ubuntu-latest
