@@ -13,6 +13,8 @@ var reloading := false
 var camera: Camera3D
 var hud: Label
 var ended := false
+var shot_sound: AudioStreamPlayer
+var reload_sound: AudioStreamPlayer
 
 func _ready():
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -45,6 +47,8 @@ func _unhandled_input(event):
     if event is InputEventKey and event.pressed:
         if event.keycode == KEY_ESCAPE:
             Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+            var menu = get_node_or_null("/root/StormZero/Menu")
+            if menu: menu.toggle_pause()
         if event.keycode == KEY_R:
             _reload()
 
@@ -74,6 +78,7 @@ func _shoot():
         return
     fire_cooldown = 0.18
     ammo -= 1
+    shot_sound.play()
     var query := PhysicsRayQueryParameters3D.create(camera.global_position, camera.global_position + -camera.global_transform.basis.z * 80.0)
     query.exclude = [self]
     var hit := get_world_3d().direct_space_state.intersect_ray(query)
@@ -85,6 +90,7 @@ func _reload():
     if reloading or ammo >= 12 or reserve_ammo <= 0:
         return
     reloading = true
+    reload_sound.play()
     await get_tree().create_timer(1.0).timeout
     var needed := 12 - ammo
     var loaded := min(needed, reserve_ammo)
@@ -92,6 +98,32 @@ func _reload():
     reserve_ammo -= loaded
     reloading = false
     _update_hud()
+
+func _build_weapon_model():
+    var barrel := MeshInstance3D.new()
+    var cylinder := CylinderMesh.new()
+    cylinder.top_radius = 0.045
+    cylinder.bottom_radius = 0.055
+    cylinder.height = 0.45
+    barrel.mesh = cylinder
+    barrel.rotation_degrees.x = 90
+    barrel.position = Vector3(0.32, -0.25, -1.0)
+    gun.add_child(barrel)
+    var sight := MeshInstance3D.new()
+    var sight_mesh := BoxMesh.new()
+    sight_mesh.size = Vector3(0.04, 0.08, 0.12)
+    sight.mesh = sight_mesh
+    sight.position = Vector3(0, 0.12, -0.18)
+    gun.add_child(sight)
+
+func _make_sound(frequency: float, duration: float) -> AudioStreamPlayer:
+    var player := AudioStreamPlayer.new()
+    var generator := AudioStreamGenerator.new()
+    generator.mix_rate = 22050.0
+    generator.buffer_length = duration
+    player.stream = generator
+    add_child(player)
+    return player
 
 func take_damage(amount):
     if ended:
