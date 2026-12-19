@@ -38,9 +38,9 @@ func _ready():
 func _process(delta):
     if hit_flash > 0.0:
         hit_flash -= delta
-        body_mesh.modulate = Color("#ffffff")
+        body_mesh.scale = Vector3(1.15,1.15,1.15)
     else:
-        body_mesh.modulate = Color.WHITE
+        body_mesh.scale = Vector3.ONE
 
 func _physics_process(delta):
     if not is_instance_valid(target):
