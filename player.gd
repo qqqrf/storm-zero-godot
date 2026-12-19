@@ -19,6 +19,8 @@ var hud: Label
 var ended := false
 var cover_hint := ""
 var map_area := "SECTOR A: OUTER TUNNEL"
+var minimap
+var nav_label: Label
 var objective := "OBJECTIVE: ELIMINATE ALL HOSTILES"
 var shot_sound: AudioStreamPlayer
 var reload_sound: AudioStreamPlayer
@@ -38,6 +40,14 @@ func _ready():
     camera.position = Vector3(0, 1.55, 0)
     camera.current = true
     add_child(camera)
+    minimap = preload("res://minimap.gd").new()
+    minimap.player = self
+    minimap.position = Vector2(1040, 24)
+    camera.add_child(minimap)
+    nav_label = Label.new()
+    nav_label.position = Vector2(520, 610)
+    nav_label.add_theme_font_size_override("font_size", 26)
+    camera.add_child(nav_label)
     hud = Label.new()
     hud.position = Vector2(24, 24)
     hud.add_theme_font_size_override("font_size", 22)
@@ -93,6 +103,7 @@ func _physics_process(delta):
         _play_tone(shot_sound, 55.0, 0.04, 0.12)
     pickup_message_time = max(0.0, pickup_message_time - delta)
     _update_cover_hint()
+    _update_navigation()
     _update_hud()
     if get_tree().get_nodes_in_group("enemies").is_empty():
         _finish("MISSION COMPLETE")
@@ -232,4 +243,21 @@ func _load_game():
         reserve_ammo = data.get("reserve", 48)
         weapon_index = data.get("weapon", 0)
         pickup_message = "GAME LOADED"
+        pickup_message_time = 2.0
+
+func _update_navigation():
+    if not nav_label: return
+    var exit_pos = Vector3(0, 1, -58)
+    var to_exit = exit_pos - global_position
+    var forward = -global_transform.basis.z
+    var side = forward.cross(to_exit.normalized()).y
+    var symbol = "↑"
+    if abs(side) > 0.25: symbol = "→" if side < 0 else "←"
+    nav_label.text = "EXIT " + symbol + "  %dm" % int(to_exit.length())
+
+func reach_exit():
+    if get_tree().get_nodes_in_group("enemies").is_empty():
+        _finish("MISSION COMPLETE - EXTRACTION")
+    else:
+        pickup_message = "出口锁定：先消灭所有敌人"
         pickup_message_time = 2.0
