@@ -3,6 +3,10 @@ const PlayerScript = preload("res://player.gd")
 const EnemyScript = preload("res://enemy.gd")
 
 func _ready():
+    var menu := CanvasLayer.new()
+    menu.name = "Menu"
+    menu.set_script(preload("res://menu.gd"))
+    add_child(menu)
     var env := WorldEnvironment.new()
     var e := Environment.new()
     e.background_mode = Environment.BG_COLOR
