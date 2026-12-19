@@ -66,6 +66,8 @@ func _ready():
     drop.size = Vector3(0.015, 0.35, 0.015)
     rain.draw_pass_1 = drop
     add_child(rain)
+    var imported_assets: Array = []
+    _load_assets("res://assets", imported_assets)
 
 func _box(pos: Vector3, size: Vector3, color: Color):
     var body := StaticBody3D.new()
@@ -95,3 +97,26 @@ func _spawn_reinforcement():
     enemy.target = player
     add_child(enemy)
 
+
+func _load_assets(path: String, imported: Array):
+    if imported.size() >= 8:
+        return
+    var dir := DirAccess.open(path)
+    if dir == null:
+        return
+    dir.list_dir_begin()
+    var file_name := dir.get_next()
+    while file_name != "":
+        if file_name != "." and file_name != "..":
+            var full_path := path + "/" + file_name
+            if dir.current_is_dir():
+                _load_assets(full_path, imported)
+            elif (file_name.to_lower().ends_with(".glb") or file_name.to_lower().ends_with(".gltf") or file_name.to_lower().ends_with(".tscn")) and imported.size() < 8:
+                var resource = load(full_path)
+                if resource is PackedScene:
+                    var instance = resource.instantiate()
+                    instance.position = Vector3((imported.size() % 4) * 5.0 - 7.5, 0.0, -10.0 - floor(float(imported.size()) / 4.0) * 8.0)
+                    add_child(instance)
+                    imported.append(instance)
+        file_name = dir.get_next()
+    dir.list_dir_end()
