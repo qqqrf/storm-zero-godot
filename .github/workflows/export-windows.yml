@@ -15,6 +15,7 @@ jobs:
           unzip -q /tmp/templates.tpz -d /tmp/templates
           cp -r /tmp/templates/templates/* /github/home/.local/share/godot/export_templates/4.3.stable/
       - run: godot --headless --editor --quit
+      - run: mkdir -p build
       - run: godot --headless --export-release "Windows Desktop" build/StormZero.exe
       - run: mkdir artifact && cp build/StormZero.exe artifact/ && cd artifact && zip -r ../StormZero-Windows.zip .
       - uses: actions/upload-artifact@v4
