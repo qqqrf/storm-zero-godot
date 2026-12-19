@@ -16,6 +16,12 @@ jobs:
           wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz -O /tmp/templates.tpz
           unzip -q /tmp/templates.tpz -d /tmp/templates
           cp -r /tmp/templates/templates/* /github/home/.local/share/godot/export_templates/4.3.stable/
+      - name: Download and import CC0 sci-fi asset pack
+        continue-on-error: true
+        run: |
+          mkdir -p assets /tmp/scifi
+          ASSET_URL=$(wget -qO- https://api.github.com/repos/qqqrf/storm-zero-godot/releases/tags/assets-v1 | grep browser_download_url | head -1 | cut -d\" -f4)
+          if [ -n "$ASSET_URL" ]; then wget -q "$ASSET_URL" -O /tmp/scifi.zip; unzip -q /tmp/scifi.zip -d assets; fi
       - run: godot --headless --editor --quit
       - run: mkdir -p build
       - run: godot --headless --export-release "Windows Desktop" build/StormZero.exe
