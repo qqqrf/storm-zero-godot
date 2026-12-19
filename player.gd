@@ -18,6 +18,7 @@ var camera: Camera3D
 var hud: Label
 var ended := false
 var cover_hint := ""
+var map_area := "SECTOR A: OUTER TUNNEL"
 var objective := "OBJECTIVE: ELIMINATE ALL HOSTILES"
 var shot_sound: AudioStreamPlayer
 var reload_sound: AudioStreamPlayer
@@ -61,6 +62,10 @@ func _unhandled_input(event):
             if menu: menu.toggle_pause()
         if event.keycode == KEY_Q:
             _switch_weapon()
+        if event.keycode == KEY_F6:
+            _save_game()
+        if event.keycode == KEY_F7:
+            _load_game()
         if event.keycode == KEY_R:
             _reload()
 
@@ -117,6 +122,10 @@ func _shoot():
 
 func _switch_weapon():
     weapon_index = 1 - weapon_index
+    if gun:
+        var tween = create_tween()
+        tween.tween_property(gun, "position:x", 0.55, 0.08)
+        tween.tween_property(gun, "position:x", 0.32, 0.14)
     ammo = weapons[weapon_index]["mag"]
     reserve_ammo = 48
     pickup_message = "EQUIPPED " + weapons[weapon_index]["name"]
@@ -191,9 +200,36 @@ func _finish(message: String):
 func _update_hud():
     if not hud or ended:
         return
+    if global_position.z < -32: map_area = "SECTOR C: FLOODWAY"
+    elif global_position.z < -16: map_area = "SECTOR B: CENTRAL BRIDGE"
+    else: map_area = "SECTOR A: OUTER TUNNEL"
     var remaining = get_tree().get_nodes_in_group("enemies").size()
     var objective_text = "OBJECTIVE COMPLETE" if remaining == 0 else objective + " (%d LEFT)" % remaining
     var extra = "\n" + objective_text
     if pickup_message_time > 0.0: extra += "\n" + pickup_message
     if cover_hint != "": extra += "\n" + cover_hint
-    hud.text = "STORM ZERO  |  %s\nHP %d/100   AMMO %d  RESERVE %d%s\nWASD 移动  鼠标瞄准  左键射击  R 换弹" % [weapons[weapon_index]["name"], health, ammo, reserve_ammo, extra]
+    hud.text = "STORM ZERO  |  %s\nMAP: %s\nHP %d/100   AMMO %d  RESERVE %d%s\nWASD 移动  鼠标瞄准  左键射击  R 换弹" % [weapons[weapon_index]["name"], map_area, health, ammo, reserve_ammo, extra]
+
+func _save_game():
+    var data = {"position": [global_position.x, global_position.y, global_position.z], "health": health, "ammo": ammo, "reserve": reserve_ammo, "weapon": weapon_index}
+    var file = FileAccess.open("user://storm_zero_save.json", FileAccess.WRITE)
+    file.store_string(JSON.stringify(data))
+    pickup_message = "GAME SAVED"
+    pickup_message_time = 2.0
+
+func _load_game():
+    if not FileAccess.file_exists("user://storm_zero_save.json"):
+        pickup_message = "NO SAVE FOUND"
+        pickup_message_time = 2.0
+        return
+    var file = FileAccess.open("user://storm_zero_save.json", FileAccess.READ)
+    var data = JSON.parse_string(file.get_as_text())
+    if data:
+        var pos = data.get("position", [0, 1.2, 8])
+        global_position = Vector3(pos[0], pos[1], pos[2])
+        health = data.get("health", 100)
+        ammo = data.get("ammo", 12)
+        reserve_ammo = data.get("reserve", 48)
+        weapon_index = data.get("weapon", 0)
+        pickup_message = "GAME LOADED"
+        pickup_message_time = 2.0
