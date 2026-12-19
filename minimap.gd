@@ -13,6 +13,9 @@ func _process(_delta):
 func _draw():
     draw_rect(Rect2(0, 0, 200, 160), Color(0.02, 0.08, 0.12, 0.88), true)
     draw_rect(Rect2(0, 0, 200, 160), Color("#4e9ab2"), false, 2)
+    # 简化关卡墙体与房间轮廓
+    var walls = [Rect2(20, 25, 160, 4), Rect2(20, 130, 160, 4), Rect2(20, 25, 4, 109), Rect2(176, 25, 4, 109), Rect2(65, 25, 4, 45), Rect2(130, 90, 4, 44), Rect2(20, 70, 45, 4), Rect2(135, 70, 45, 4)]
+    for wall in walls: draw_rect(wall, Color("#6d8790"), true)
     if not is_instance_valid(player): return
     var center = Vector2(100, 80)
     draw_circle(center, 5, Color("#66e0ff"))
