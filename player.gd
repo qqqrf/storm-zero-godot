@@ -46,6 +46,21 @@ func _ready():
     gun_mesh.size = Vector3(0.18, 0.16, 0.65)
     gun.mesh = gun_mesh
     gun.position = Vector3(0.32, -0.28, -0.65)
+    var barrel := MeshInstance3D.new()
+    var cylinder := CylinderMesh.new()
+    cylinder.top_radius = 0.045
+    cylinder.bottom_radius = 0.065
+    cylinder.height = 0.5
+    barrel.mesh = cylinder
+    barrel.rotation_degrees.x = 90
+    barrel.position = Vector3(0, 0, -0.48)
+    gun.add_child(barrel)
+    var sight := MeshInstance3D.new()
+    var sight_box := BoxMesh.new()
+    sight_box.size = Vector3(0.05, 0.12, 0.16)
+    sight.mesh = sight_box
+    sight.position = Vector3(0, 0.12, -0.18)
+    gun.add_child(sight)
     camera.add_child(gun)
     self.gun = gun
     shot_sound = _make_sound(110.0, 0.08)
