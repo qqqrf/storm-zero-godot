@@ -7,10 +7,6 @@ var spawn_points = [Vector3(-10,1,-12), Vector3(10,1,-26), Vector3(-9,1,-44)]
 var spawn_timer := 20.0
 
 func _ready():
-    var menu := CanvasLayer.new()
-    menu.name = "Menu"
-    menu.set_script(preload("res://menu.gd"))
-    add_child(menu)
     var env := WorldEnvironment.new()
     var e := Environment.new()
     e.background_mode = Environment.BG_COLOR
