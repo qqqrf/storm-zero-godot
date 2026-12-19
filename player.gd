@@ -15,6 +15,8 @@ var hud: Label
 var ended := false
 var shot_sound: AudioStreamPlayer
 var reload_sound: AudioStreamPlayer
+var footstep_timer := 0.0
+var was_moving := false
 
 func _ready():
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -69,6 +71,11 @@ func _physics_process(delta):
     else:
         velocity.y = 0
     move_and_slide()
+    var moving := Vector2(velocity.x, velocity.z).length() > 0.5 and is_on_floor()
+    footstep_timer -= delta
+    if moving and footstep_timer <= 0.0:
+        footstep_timer = 0.38
+        _play_tone(_make_sound(55.0, 0.05), 55.0, 0.04, 0.18)
     _update_hud()
     if get_tree().get_nodes_in_group("enemies").is_empty():
         _finish("MISSION COMPLETE")
@@ -78,7 +85,8 @@ func _shoot():
         return
     fire_cooldown = 0.18
     ammo -= 1
-    shot_sound.play()
+    _play_tone(shot_sound, 110.0, 0.07, 0.45)
+    gun.position.z = -0.72
     var query := PhysicsRayQueryParameters3D.create(camera.global_position, camera.global_position + -camera.global_transform.basis.z * 80.0)
     query.exclude = [self]
     var hit := get_world_3d().direct_space_state.intersect_ray(query)
@@ -90,7 +98,7 @@ func _reload():
     if reloading or ammo >= 12 or reserve_ammo <= 0:
         return
     reloading = true
-    reload_sound.play()
+    _play_tone(reload_sound, 70.0, 0.16, 0.25)
     await get_tree().create_timer(1.0).timeout
     var needed := 12 - ammo
     var loaded := min(needed, reserve_ammo)
@@ -115,6 +123,16 @@ func _build_weapon_model():
     sight.mesh = sight_mesh
     sight.position = Vector3(0, 0.12, -0.18)
     gun.add_child(sight)
+
+func _play_tone(player: AudioStreamPlayer, frequency: float, duration: float, volume: float):
+    player.play()
+    var playback = player.get_stream_playback()
+    if playback is AudioStreamGeneratorPlayback:
+        var frames = int(22050.0 * duration)
+        for i in range(frames):
+            var fade = 1.0 - float(i) / float(frames)
+            var sample = sin(TAU * frequency * float(i) / 22050.0) * volume * fade
+            playback.push_frame(Vector2(sample, sample))
 
 func _make_sound(frequency: float, duration: float) -> AudioStreamPlayer:
     var player := AudioStreamPlayer.new()
