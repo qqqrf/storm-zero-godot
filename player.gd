@@ -8,6 +8,8 @@ var pitch := 0.0
 var health := 100
 var ammo := 12
 var reserve_ammo := 48
+var weapon_index := 0
+var weapons = [{"name":"CARBINE","mag":12,"damage":34,"cooldown":0.18},{"name":"SMG","mag":30,"damage":14,"cooldown":0.07}]
 var pickup_message := ""
 var pickup_message_time := 0.0
 var fire_cooldown := 0.0
@@ -57,6 +59,8 @@ func _unhandled_input(event):
             Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
             var menu = get_node_or_null("/root/StormZero/Menu")
             if menu: menu.toggle_pause()
+        if event.keycode == KEY_Q:
+            _switch_weapon()
         if event.keycode == KEY_R:
             _reload()
 
@@ -100,7 +104,7 @@ func _update_cover_hint():
 func _shoot():
     if reloading or fire_cooldown > 0.0 or ammo <= 0:
         return
-    fire_cooldown = 0.18
+    fire_cooldown = weapons[weapon_index]["cooldown"]
     ammo -= 1
     _play_tone(shot_sound, 110.0, 0.07, 0.45)
     gun.position.z = -0.72
@@ -108,7 +112,15 @@ func _shoot():
     query.exclude = [self]
     var hit := get_world_3d().direct_space_state.intersect_ray(query)
     if hit and hit.collider.has_method("take_damage"):
-        hit.collider.take_damage(34)
+        hit.collider.take_damage(weapons[weapon_index]["damage"])
+    _update_hud()
+
+func _switch_weapon():
+    weapon_index = 1 - weapon_index
+    ammo = weapons[weapon_index]["mag"]
+    reserve_ammo = 48
+    pickup_message = "EQUIPPED " + weapons[weapon_index]["name"]
+    pickup_message_time = 1.5
     _update_hud()
 
 func _reload():
@@ -117,7 +129,7 @@ func _reload():
     reloading = true
     _play_tone(reload_sound, 70.0, 0.16, 0.25)
     await get_tree().create_timer(1.0).timeout
-    var needed := 12 - ammo
+    var needed := weapons[weapon_index]["mag"] - ammo
     var loaded := min(needed, reserve_ammo)
     ammo += loaded
     reserve_ammo -= loaded
@@ -184,4 +196,4 @@ func _update_hud():
     var extra = "\n" + objective_text
     if pickup_message_time > 0.0: extra += "\n" + pickup_message
     if cover_hint != "": extra += "\n" + cover_hint
-    hud.text = "STORM ZERO\nHP %d/100   AMMO %d/12  RESERVE %d%s\nWASD 移动  鼠标瞄准  左键射击  R 换弹" % [health, ammo, reserve_ammo, extra]
+    hud.text = "STORM ZERO  |  %s\nHP %d/100   AMMO %d  RESERVE %d%s\nWASD 移动  鼠标瞄准  左键射击  R 换弹" % [weapons[weapon_index]["name"], health, ammo, reserve_ammo, extra]
