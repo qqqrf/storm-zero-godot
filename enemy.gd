@@ -11,6 +11,7 @@ var hit_flash := 0.0
 var patrol_origin := Vector3.ZERO
 var patrol_target := Vector3.ZERO
 var state := "PATROL"
+var alert_label: Label3D
 var detection_range := 15.0
 
 func _ready():
@@ -41,6 +42,12 @@ func _ready():
     health_label.position = Vector3(0, 2.5, 0)
     health_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(health_label)
+    alert_label = Label3D.new()
+    alert_label.text = ""
+    alert_label.modulate = Color("#ffcc33")
+    alert_label.position = Vector3(0, 3.0, 0)
+    alert_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    add_child(alert_label)
 
 func _process(delta):
     if hit_flash > 0.0:
@@ -56,8 +63,12 @@ func _physics_process(delta):
     var visible := _has_line_of_sight()
     if distance <= detection_range and visible:
         state = "CHASE"
+        alert_label.text = "!"
+    elif state == "CHASE":
+        alert_label.text = "?"
     elif distance > detection_range * 1.4:
         state = "PATROL"
+        alert_label.text = ""
     if state == "PATROL":
         _patrol()
     else:
