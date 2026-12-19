@@ -16,6 +16,12 @@ func _ready():
     settings_panel = _make_settings_panel()
     settings_panel.visible = false
     get_tree().paused = true
+    var settings_button = Button.new()
+    settings_button.text = "设置"
+    settings_button.position = Vector2(510, 445)
+    settings_button.size = Vector2(260, 54)
+    start_panel.add_child(settings_button)
+    settings_button.pressed.connect(func(): settings_panel.visible = true; start_panel.visible = false)
     var start_button = start_panel.get_node("Button")
     start_button.pressed.connect(_start)
     var result_button = result_panel.get_node("Button")
