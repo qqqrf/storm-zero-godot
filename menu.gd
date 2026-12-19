@@ -4,9 +4,11 @@ var start_panel: ColorRect
 var pause_panel: ColorRect
 
 func _ready():
+    process_mode = Node.PROCESS_MODE_ALWAYS
     start_panel = _make_panel("STORM ZERO\n\nRAIN DISTRICT", "开始任务")
     pause_panel = _make_panel("PAUSED", "继续游戏")
     pause_panel.visible = false
+    get_tree().paused = true
     var start_button = start_panel.get_node("Button")
     start_button.pressed.connect(_start)
     var pause_button = pause_panel.get_node("Button")
