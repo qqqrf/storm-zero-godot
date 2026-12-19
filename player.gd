@@ -164,8 +164,8 @@ func _reload():
     reloading = true
     _play_tone(reload_sound, 70.0, 0.16, 0.25)
     await get_tree().create_timer(1.0).timeout
-    var needed := weapons[weapon_index]["mag"] - ammo
-    var loaded := min(needed, reserve_ammo)
+    var needed: int = int(weapons[weapon_index]["mag"]) - ammo
+    var loaded: int = min(needed, reserve_ammo)
     ammo += loaded
     reserve_ammo -= loaded
     reloading = false
