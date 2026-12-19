@@ -22,6 +22,12 @@ func _ready():
     _box(Vector3(0, -0.5, -12), Vector3(28, 1, 50), Color("#101c25"))
     _box(Vector3(-14, 3, -12), Vector3(1, 7, 50), Color("#182c38"))
     _box(Vector3(14, 3, -12), Vector3(1, 7, 50), Color("#182c38"))
+    for z in [-4.0, -16.0, -28.0, -40.0, -52.0]:
+        _box(Vector3(-10, 3, z), Vector3(1.2, 6, 1.2), Color("#263d48"))
+        _box(Vector3(10, 3, z), Vector3(1.2, 6, 1.2), Color("#263d48"))
+        _box(Vector3(0, 6, z), Vector3(22, 1.0, 1.2), Color("#263d48"))
+        _neon(Vector3(-9.2, 4.8, z), Color("#27d8ff"))
+        _neon(Vector3(9.2, 4.8, z), Color("#ff4e62"))
     for z in [-8.0, -22.0, -36.0, -50.0]:
         _box(Vector3(0, 1.2, z), Vector3(5, 2.4, 0.6), Color("#253c46"))
     for z in [-5.0, -18.0, -31.0, -45.0, -58.0]:
@@ -68,6 +74,25 @@ func _ready():
     add_child(rain)
     var imported_assets: Array = []
     _load_assets("res://assets", imported_assets)
+
+func _neon(pos: Vector3, color: Color):
+    var light := OmniLight3D.new()
+    light.position = pos
+    light.light_color = color
+    light.light_energy = 3.5
+    light.omni_range = 8.0
+    add_child(light)
+    var mesh := MeshInstance3D.new()
+    var box := BoxMesh.new()
+    box.size = Vector3(0.15, 1.6, 0.15)
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = color
+    mat.emission_enabled = true
+    mat.emission = color
+    box.material = mat
+    mesh.mesh = box
+    mesh.position = pos
+    add_child(mesh)
 
 func _box(pos: Vector3, size: Vector3, color: Color):
     var body := StaticBody3D.new()
