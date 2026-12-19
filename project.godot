@@ -1,5 +1,5 @@
 [application]
-config/name="Storm Zero Prototype"
+config/name="Storm Zero: Rain District"
 run/main_scene="res://main.tscn"
 
 [display]
