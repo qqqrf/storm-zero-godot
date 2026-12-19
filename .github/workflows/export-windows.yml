@@ -1,0 +1,17 @@
+name: Build Windows Godot Game
+on:
+  workflow_dispatch:
+jobs:
+  export-windows:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - run: godot --headless --editor --quit
+      - run: godot --headless --export-release "Windows Desktop" build/StormZero.exe
+      - run: mkdir artifact && cp build/StormZero.exe artifact/ && cd artifact && zip -r ../StormZero-Windows.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StormZero-Windows
+          path: StormZero-Windows.zip
