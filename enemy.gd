@@ -5,6 +5,8 @@ var health := 100
 var speed := 2.0
 var attack_timer := 0.0
 var health_label: Label3D
+var body_mesh: MeshInstance3D
+var hit_flash := 0.0
 
 func _ready():
     add_to_group("enemies")
@@ -15,7 +17,7 @@ func _ready():
     shape.shape = capsule
     shape.position.y = 1.0
     add_child(shape)
-    var mesh := MeshInstance3D.new()
+    body_mesh = MeshInstance3D.new()
     var cylinder := CylinderMesh.new()
     cylinder.height = 2.0
     cylinder.top_radius = 0.4
@@ -23,15 +25,22 @@ func _ready():
     var mat := StandardMaterial3D.new()
     mat.albedo_color = Color("#b5313d")
     cylinder.material = mat
-    mesh.mesh = cylinder
-    mesh.position.y = 1.0
-    add_child(mesh)
+    body_mesh.mesh = cylinder
+    body_mesh.position.y = 1.0
+    add_child(body_mesh)
     health_label = Label3D.new()
     health_label.text = "100"
     health_label.modulate = Color("#ff6677")
     health_label.position = Vector3(0, 2.5, 0)
     health_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(health_label)
+
+func _process(delta):
+    if hit_flash > 0.0:
+        hit_flash -= delta
+        body_mesh.modulate = Color("#ffffff")
+    else:
+        body_mesh.modulate = Color.WHITE
 
 func _physics_process(delta):
     if not is_instance_valid(target):
@@ -51,6 +60,8 @@ func _physics_process(delta):
 
 func take_damage(amount):
     health -= amount
+    hit_flash = 0.12
+    velocity = -global_transform.basis.z * 2.0
     health_label.text = str(max(0, health))
     if health <= 0:
         queue_free()
