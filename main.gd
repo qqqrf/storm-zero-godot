@@ -23,9 +23,9 @@ func _ready():
     _box(Vector3(0, -0.5, -12), Vector3(28, 1, 50), Color("#101c25"))
     _box(Vector3(-14, 3, -12), Vector3(1, 7, 50), Color("#182c38"))
     _box(Vector3(14, 3, -12), Vector3(1, 7, 50), Color("#182c38"))
-    for z in [-8.0, -22.0, -36.0]:
+    for z in [-8.0, -22.0, -36.0, -50.0]:
         _box(Vector3(0, 1.2, z), Vector3(5, 2.4, 0.6), Color("#253c46"))
-    for z in [-5.0, -18.0, -31.0]:
+    for z in [-5.0, -18.0, -31.0, -45.0, -58.0]:
         var light := OmniLight3D.new()
         light.position = Vector3(0, 5, z)
         light.light_color = Color("#ff7040")
@@ -36,10 +36,12 @@ func _ready():
     player.set_script(PlayerScript)
     player.position = Vector3(0, 1.2, 8)
     add_child(player)
-    for pos in [Vector3(-8, 1, -10), Vector3(8, 1, -18), Vector3(0, 1, -30)]:
+    var enemy_data = [[Vector3(-8,1,-10),"GUARD"],[Vector3(8,1,-18),"RUSHER"],[Vector3(0,1,-30),"TANK"],[Vector3(-9,1,-42),"GUARD"],[Vector3(9,1,-48),"RUSHER"]]
+    for data in enemy_data:
         var enemy := CharacterBody3D.new()
         enemy.set_script(EnemyScript)
-        enemy.position = pos
+        enemy.position = data[0]
+        enemy.enemy_type = data[1]
         enemy.target = player
         add_child(enemy)
     for pos in [Vector3(7, 0.5, 2), Vector3(-7, 0.5, -24), Vector3(6, 0.5, -38)]:
