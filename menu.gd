@@ -2,15 +2,20 @@ extends CanvasLayer
 
 var start_panel: ColorRect
 var pause_panel: ColorRect
+var result_panel: ColorRect
 
 func _ready():
     process_mode = Node.PROCESS_MODE_ALWAYS
     start_panel = _make_panel("STORM ZERO\n\nRAIN DISTRICT", "开始任务")
     pause_panel = _make_panel("PAUSED", "继续游戏")
     pause_panel.visible = false
+    result_panel = _make_panel("MISSION RESULT", "重新开始")
+    result_panel.visible = false
     get_tree().paused = true
     var start_button = start_panel.get_node("Button")
     start_button.pressed.connect(_start)
+    var result_button = result_panel.get_node("Button")
+    result_button.pressed.connect(_restart)
     var pause_button = pause_panel.get_node("Button")
     pause_button.pressed.connect(_resume)
 
@@ -58,3 +63,13 @@ func _resume():
     pause_panel.visible = false
     get_tree().paused = false
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func show_result(message: String):
+    result_panel.get_node("Label").text = message
+    result_panel.visible = true
+    get_tree().paused = true
+    Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+func _restart():
+    get_tree().paused = false
+    get_tree().reload_current_scene()
