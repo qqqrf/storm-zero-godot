@@ -11,3 +11,5 @@ renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 
 # Verified main scene repair
+
+# 3D FPS restore build
