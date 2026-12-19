@@ -3,6 +3,8 @@ extends CanvasLayer
 var start_panel: ColorRect
 var pause_panel: ColorRect
 var result_panel: ColorRect
+var settings_panel: ColorRect
+var volume := 0.0
 
 func _ready():
     process_mode = Node.PROCESS_MODE_ALWAYS
@@ -11,6 +13,8 @@ func _ready():
     pause_panel.visible = false
     result_panel = _make_panel("MISSION RESULT", "重新开始")
     result_panel.visible = false
+    settings_panel = _make_settings_panel()
+    settings_panel.visible = false
     get_tree().paused = true
     var start_button = start_panel.get_node("Button")
     start_button.pressed.connect(_start)
@@ -73,3 +77,45 @@ func show_result(message: String):
 func _restart():
     get_tree().paused = false
     get_tree().reload_current_scene()
+
+func _make_settings_panel() -> ColorRect:
+    var panel = ColorRect.new()
+    panel.color = Color(0.02, 0.06, 0.1, 0.97)
+    panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    add_child(panel)
+    var title = Label.new()
+    title.text = "SETTINGS"
+    title.position = Vector2(0, 120)
+    title.size = Vector2(1280, 60)
+    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    title.add_theme_font_size_override("font_size", 36)
+    panel.add_child(title)
+    var volume_button = Button.new()
+    volume_button.text = "音量：%d%%" % int((volume + 1.0) * 50.0)
+    volume_button.position = Vector2(470, 260)
+    volume_button.size = Vector2(340, 54)
+    panel.add_child(volume_button)
+    volume_button.pressed.connect(func():
+        volume = -1.0 if volume >= 0.0 else 0.0
+        AudioServer.set_bus_volume_db(0, volume)
+        volume_button.text = "音量：%d%%" % int((volume + 1.0) * 50.0))
+    var quality = Button.new()
+    quality.text = "画质：高（点击切换低）"
+    quality.position = Vector2(470, 330)
+    quality.size = Vector2(340, 54)
+    panel.add_child(quality)
+    quality.pressed.connect(func():
+        quality.text = "画质：低（点击切换高）" if quality.text.begins_with("画质：高") else "画质：高（点击切换低）")
+        get_viewport().scaling_3d_scale = 0.75 if quality.text.begins_with("画质：低") else 1.0)
+    var keys = Label.new()
+    keys.text = "键位设置\nWASD  移动\n鼠标  视角\n左键  射击\nQ  切换武器\nR  换弹\nF5  重启\nF6/F7  存档/读档"
+    keys.position = Vector2(530, 420)
+    keys.add_theme_font_size_override("font_size", 20)
+    panel.add_child(keys)
+    var back = Button.new()
+    back.text = "返回"
+    back.position = Vector2(540, 610)
+    back.size = Vector2(200, 50)
+    panel.add_child(back)
+    back.pressed.connect(func(): settings_panel.visible = false)
+    return panel
