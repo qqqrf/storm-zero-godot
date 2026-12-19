@@ -57,6 +57,12 @@ func _ready():
     alert_label.position = Vector3(0, 3.0, 0)
     alert_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(alert_label)
+    var eye_light := OmniLight3D.new()
+    eye_light.light_color = Color("#ff304f")
+    eye_light.light_energy = 3.0
+    eye_light.omni_range = 4.0
+    eye_light.position = Vector3(0, 1.8, -0.35)
+    add_child(eye_light)
 
 func _process(delta):
     if hit_flash > 0.0:
