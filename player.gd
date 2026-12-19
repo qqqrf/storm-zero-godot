@@ -8,6 +8,8 @@ var pitch := 0.0
 var health := 100
 var ammo := 12
 var reserve_ammo := 48
+var pickup_message := ""
+var pickup_message_time := 0.0
 var fire_cooldown := 0.0
 var reloading := false
 var camera: Camera3D
@@ -75,7 +77,8 @@ func _physics_process(delta):
     footstep_timer -= delta
     if moving and footstep_timer <= 0.0:
         footstep_timer = 0.38
-        _play_tone(_make_sound(55.0, 0.05), 55.0, 0.04, 0.18)
+        _play_tone(shot_sound, 55.0, 0.04, 0.12)
+    pickup_message_time = max(0.0, pickup_message_time - delta)
     _update_hud()
     if get_tree().get_nodes_in_group("enemies").is_empty():
         _finish("MISSION COMPLETE")
@@ -127,7 +130,7 @@ func _build_weapon_model():
 func _play_tone(player: AudioStreamPlayer, frequency: float, duration: float, volume: float):
     player.play()
     var playback = player.get_stream_playback()
-    if playback is AudioStreamGeneratorPlayback:
+    if playback != null and playback.has_method("push_frame"):
         var frames = int(22050.0 * duration)
         for i in range(frames):
             var fade = 1.0 - float(i) / float(frames)
@@ -159,4 +162,5 @@ func _finish(message: String):
 func _update_hud():
     if not hud or ended:
         return
-    hud.text = "STORM ZERO\nHP %d/100   AMMO %d/12  RESERVE %d\nWASD 移动  鼠标瞄准  左键射击  R 换弹" % [health, ammo, reserve_ammo]
+    var extra = "" if pickup_message_time <= 0.0 else "\n" + pickup_message
+    hud.text = "STORM ZERO\nHP %d/100   AMMO %d/12  RESERVE %d%s\nWASD 移动  鼠标瞄准  左键射击  R 换弹" % [health, ammo, reserve_ammo, extra]
