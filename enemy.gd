@@ -13,9 +13,18 @@ var patrol_target := Vector3.ZERO
 var state := "PATROL"
 var alert_label: Label3D
 var detection_range := 15.0
+var enemy_type := "GUARD"
 
 func _ready():
     add_to_group("enemies")
+    if enemy_type == "RUSHER":
+        health = 60
+        speed = 3.8
+        detection_range = 18.0
+    elif enemy_type == "TANK":
+        health = 220
+        speed = 1.0
+        detection_range = 12.0
     patrol_origin = global_position
     patrol_target = patrol_origin + Vector3(4, 0, 0)
     var shape := CollisionShape3D.new()
@@ -37,7 +46,7 @@ func _ready():
     body_mesh.position.y = 1.0
     add_child(body_mesh)
     health_label = Label3D.new()
-    health_label.text = "100"
+    health_label.text = str(health)
     health_label.modulate = Color("#ff6677")
     health_label.position = Vector3(0, 2.5, 0)
     health_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
