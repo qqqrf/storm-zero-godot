@@ -15,6 +15,7 @@ var reloading := false
 var camera: Camera3D
 var hud: Label
 var ended := false
+var cover_hint := ""
 var objective := "OBJECTIVE: ELIMINATE ALL HOSTILES"
 var shot_sound: AudioStreamPlayer
 var reload_sound: AudioStreamPlayer
@@ -41,6 +42,8 @@ func _ready():
     _update_hud()
 
 func _unhandled_input(event):
+    if event is InputEventKey and event.pressed and event.keycode == KEY_F5:
+        get_tree().reload_current_scene()
     if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
         yaw -= event.relative.x * mouse_sensitivity
         pitch = clamp(pitch - event.relative.y * mouse_sensitivity, -1.45, 1.45)
@@ -80,9 +83,19 @@ func _physics_process(delta):
         footstep_timer = 0.38
         _play_tone(shot_sound, 55.0, 0.04, 0.12)
     pickup_message_time = max(0.0, pickup_message_time - delta)
+    _update_cover_hint()
     _update_hud()
     if get_tree().get_nodes_in_group("enemies").is_empty():
         _finish("MISSION COMPLETE")
+
+func _update_cover_hint():
+    if not camera: return
+    var from := camera.global_position
+    var to := from + -camera.global_transform.basis.z * 3.0
+    var query := PhysicsRayQueryParameters3D.create(from, to)
+    query.exclude = [self]
+    var hit := get_world_3d().direct_space_state.intersect_ray(query)
+    cover_hint = "COVER AVAILABLE" if not hit.is_empty() and hit.collider is StaticBody3D else ""
 
 func _shoot():
     if reloading or fire_cooldown > 0.0 or ammo <= 0:
@@ -167,4 +180,5 @@ func _update_hud():
     var objective_text = "OBJECTIVE COMPLETE" if remaining == 0 else objective + " (%d LEFT)" % remaining
     var extra = "\n" + objective_text
     if pickup_message_time > 0.0: extra += "\n" + pickup_message
+    if cover_hint != "": extra += "\n" + cover_hint
     hud.text = "STORM ZERO\nHP %d/100   AMMO %d/12  RESERVE %d%s\nWASD 移动  鼠标瞄准  左键射击  R 换弹" % [health, ammo, reserve_ammo, extra]
