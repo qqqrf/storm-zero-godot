@@ -15,6 +15,7 @@ var pickup_message_time := 0.0
 var fire_cooldown := 0.0
 var reloading := false
 var camera: Camera3D
+var gun: MeshInstance3D
 var hud: Label
 var ended := false
 var cover_hint := ""
@@ -40,6 +41,15 @@ func _ready():
     camera.position = Vector3(0, 1.55, 0)
     camera.current = true
     add_child(camera)
+    var gun = MeshInstance3D.new()
+    var gun_mesh = BoxMesh.new()
+    gun_mesh.size = Vector3(0.18, 0.16, 0.65)
+    gun.mesh = gun_mesh
+    gun.position = Vector3(0.32, -0.28, -0.65)
+    camera.add_child(gun)
+    self.gun = gun
+    shot_sound = _make_sound(110.0, 0.08)
+    reload_sound = _make_sound(70.0, 0.16)
     minimap = preload("res://minimap.gd").new()
     minimap.player = self
     minimap.position = Vector2(1040, 24)
@@ -116,6 +126,11 @@ func _update_cover_hint():
     query.exclude = [self]
     var hit := get_world_3d().direct_space_state.intersect_ray(query)
     cover_hint = "COVER AVAILABLE" if not hit.is_empty() and hit.collider is StaticBody3D else ""
+
+func add_ammo(amount: int):
+    reserve_ammo += amount
+    pickup_message = "弹药补给 +%d" % amount
+    pickup_message_time = 2.0
 
 func _shoot():
     if reloading or fire_cooldown > 0.0 or ammo <= 0:
