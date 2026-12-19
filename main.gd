@@ -1,41 +1,13 @@
 extends Node3D
-
-var player_pos := Vector3(0, 1.8, 6)
-var yaw := 0.0
-var pitch := 0.0
-var speed := 6.0
-
+const PlayerScript=preload("res://player.gd")
+const EnemyScript=preload("res://enemy.gd")
 func _ready():
-    Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-    queue_redraw()
-
-func _unhandled_input(event):
-    if event is InputEventMouseMotion:
-        yaw -= event.relative.x * 0.002
-        pitch = clamp(pitch - event.relative.y * 0.002, -1.4, 1.4)
-    if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
-        Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-    if event is InputEventMouseButton and event.pressed:
-        Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-
-func _process(delta):
-    var direction := Vector3.ZERO
-    if Input.is_key_pressed(KEY_W): direction.z -= 1
-    if Input.is_key_pressed(KEY_S): direction.z += 1
-    if Input.is_key_pressed(KEY_A): direction.x -= 1
-    if Input.is_key_pressed(KEY_D): direction.x += 1
-    if direction.length() > 0:
-        player_pos += direction.normalized() * speed * delta
-    queue_redraw()
-
-func _draw():
-    draw_rect(Rect2(0, 0, 1280, 720), Color("#07131f"))
-    for y in range(350, 720, 35):
-        draw_line(Vector2(0, y), Vector2(1280, y), Color("#12354a"), 1)
-    for x in range(0, 1280, 80):
-        draw_line(Vector2(640, 350), Vector2(x, 720), Color("#12354a"), 1)
-    draw_string(ThemeDB.fallback_font, Vector2(40, 60), "STORM ZERO", HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Color("#ff6b2c"))
-    draw_string(ThemeDB.fallback_font, Vector2(40, 95), "GODOT 4 FPS PROTOTYPE", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#9ec7d8"))
-    draw_string(ThemeDB.fallback_font, Vector2(40, 680), "WASD 移动   鼠标视角   ESC 释放鼠标", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
-    draw_line(Vector2(630, 350), Vector2(650, 350), Color.WHITE, 2)
-    draw_line(Vector2(640, 340), Vector2(640, 360), Color.WHITE, 2)
+ var env=WorldEnvironment.new(); var e=Environment.new(); e.background_mode=Environment.BG_COLOR; e.background_color=Color("#06121d"); e.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color=Color("#39718c"); e.ambient_light_energy=0.35; e.fog_enabled=true; e.fog_light_color=Color("#16394a"); e.fog_density=0.018; env.environment=e; add_child(env)
+ _box(Vector3(0,-.5,-12),Vector3(28,1,50),Color("#101c25")); _box(Vector3(-14,3,-12),Vector3(1,7,50),Color("#182c38")); _box(Vector3(14,3,-12),Vector3(1,7,50),Color("#182c38"))
+ for z in [-8,-22,-36]: _box(Vector3(0,1.2,z),Vector3(5,2.4,.6),Color("#253c46"))
+ for z in [-5,-18,-31]: var l=OmniLight3D.new(); l.position=Vector3(0,5,z); l.light_color=Color("#ff7040"); l.light_energy=5; l.omni_range=12; add_child(l)
+ var p=CharacterBody3D.new(); p.set_script(PlayerScript); p.position=Vector3(0,1.2,8); add_child(p)
+ for pos in [Vector3(-8,1,-10),Vector3(8,1,-18),Vector3(0,1,-30)]: var n=CharacterBody3D.new(); n.set_script(EnemyScript); n.position=pos; n.target=p; add_child(n)
+ var rain=GPUParticles3D.new(); rain.amount=900; rain.lifetime=1.6; rain.position=Vector3(0,10,-12); var pm=ParticleProcessMaterial.new(); pm.direction=Vector3(0,-1,0); pm.initial_velocity_min=18; pm.initial_velocity_max=25; pm.gravity=Vector3(0,-5,0); rain.process_material=pm; var mesh=BoxMesh.new(); mesh.size=Vector3(.015,.35,.015); rain.draw_pass_1=mesh; add_child(rain)
+func _box(pos,size,color):
+ var b=StaticBody3D.new(); b.position=pos; var c=CollisionShape3D.new(); var s=BoxShape3D.new(); s.size=size; c.shape=s; b.add_child(c); var m=MeshInstance3D.new(); var bm=BoxMesh.new(); bm.size=size; var mat=StandardMaterial3D.new(); mat.albedo_color=color; bm.material=mat; m.mesh=bm; b.add_child(m); add_child(b)
