@@ -66,7 +66,6 @@ func _ready():
     drop.size = Vector3(0.015, 0.35, 0.015)
     rain.draw_pass_1 = drop
     add_child(rain)
-    _load_free_assets("res://assets", 0)
 
 func _box(pos: Vector3, size: Vector3, color: Color):
     var body := StaticBody3D.new()
