@@ -171,6 +171,9 @@ func _finish(message: String):
     ended = true
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
     hud.text = message + "\n\n按 F5 重新开始"
+    var menu = get_node_or_null("/root/StormZero/Menu")
+    if menu and menu.has_method("show_result"):
+        menu.show_result(message)
     set_process_input(false)
 
 func _update_hud():
