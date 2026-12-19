@@ -17,6 +17,7 @@ jobs:
           unzip -q /tmp/templates.tpz -d /tmp/templates
           cp -r /tmp/templates/templates/* /github/home/.local/share/godot/export_templates/4.3.stable/
       - name: Download CC0 sci-fi assets
+        continue-on-error: true
         run: |
           mkdir -p assets /tmp/scifi
           wget -q "https://github.com/qqqrf/storm-zero-godot/releases/download/assets-v1/Modular%20SciFi%20MegaKit%5BStandard%5D.zip" -O /tmp/scifi.zip || true
