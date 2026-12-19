@@ -2,6 +2,7 @@ extends Node3D
 const PlayerScript = preload("res://player.gd")
 const EnemyScript = preload("res://enemy.gd")
 const AmmoScript = preload("res://ammo.gd")
+const ExitScript = preload("res://exit.gd")
 var spawn_points = [Vector3(-10,1,-12), Vector3(10,1,-26), Vector3(-9,1,-44)]
 var spawn_timer := 20.0
 
@@ -51,6 +52,10 @@ func _ready():
         pickup.set_script(AmmoScript)
         pickup.position = pos
         add_child(pickup)
+    var exit := Area3D.new()
+    exit.set_script(ExitScript)
+    exit.position = Vector3(0, 1, -58)
+    add_child(exit)
     var rain := GPUParticles3D.new()
     rain.amount = 900
     rain.lifetime = 1.6
